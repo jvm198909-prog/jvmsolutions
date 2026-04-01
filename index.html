@@ -808,23 +808,23 @@
         </div>
         <div class="mock-table">
           <div class="mock-row">
-            <div class="mock-avatar" style="background:#2d7a2d">D</div>
-            <div class="mock-name">David Delgado</div>
+            <div class="mock-avatar" style="background:#2d7a2d">C</div>
+            <div class="mock-name">Carlos M.</div>
             <div class="mock-badge badge-green">✅ Presente</div>
           </div>
           <div class="mock-row">
-            <div class="mock-avatar" style="background:#1a5c1a">R</div>
-            <div class="mock-name">Rafael Delgado</div>
+            <div class="mock-avatar" style="background:#1a5c1a">A</div>
+            <div class="mock-name">Ana G.</div>
             <div class="mock-badge badge-green">✅ Presente</div>
           </div>
           <div class="mock-row">
             <div class="mock-avatar" style="background:#4aaa4a">M</div>
-            <div class="mock-name">MCarmen Triviño</div>
+            <div class="mock-name">Miguel R.</div>
             <div class="mock-badge badge-red">🏥 Baja</div>
           </div>
           <div class="mock-row">
-            <div class="mock-avatar" style="background:#3d8b3d">R</div>
-            <div class="mock-name">Rosa Sánchez</div>
+            <div class="mock-avatar" style="background:#3d8b3d">L</div>
+            <div class="mock-name">Laura S.</div>
             <div class="mock-badge badge-gray">Turno tarde</div>
           </div>
         </div>
@@ -903,7 +903,14 @@
           <div class="contacto-icon">📧</div>
           <div class="contacto-item-text">
             <strong>Email</strong>
-            <span>jvmsolutions.dev@gmail.com</span>
+            <span>jvmsolutions89@gmail.com</span>
+          </div>
+        </div>
+        <div class="contacto-item">
+          <div class="contacto-icon">💬</div>
+          <div class="contacto-item-text">
+            <strong>WhatsApp</strong>
+            <a href="https://wa.me/34672112484?text=Hola%2C%20me%20interesa%20un%20proyecto%20con%20JVM%20Solutions" target="_blank" style="display:inline-block;margin-top:6px;background:#25d366;color:#fff;padding:8px 16px;border-radius:6px;text-decoration:none;font-size:14px;font-weight:600;">💬 Escríbeme por WhatsApp</a>
           </div>
         </div>
         <div class="contacto-item">
@@ -959,7 +966,7 @@
   <p style="color: rgba(245,245,240,0.2); font-size: 12px;">Hecho con ☕ y mucho código</p>
 </footer>
 
-<script>
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
   // Cursor personalizado
   const cursor = document.getElementById('cursor');
   const ring = document.getElementById('cursorRing');
@@ -986,12 +993,4 @@
   const observer = new IntersectionObserver(entries => {
     entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
   }, { threshold: 0.1 });
-  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-
-  // Form submit
-  document.querySelector('.btn-submit').addEventListener('click', () => {
-    alert('¡Mensaje enviado! Me pondré en contacto contigo en menos de 24 horas.');
-  });
-</script>
-</body>
-</html>
+  document.querySelectorAll('.reveal').forEach(el
