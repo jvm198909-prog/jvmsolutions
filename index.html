@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JVM Solutions — Desarrollo de Software para Empresas</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --verde: #2d7a2d;
+    --verde-claro: #4aaa4a;
+    --verde-menta: #e8f5e8;
+    --negro: #0a0a0a;
+    --gris-oscuro: #1a1a1a;
+    --gris: #2a2a2a;
+    --gris-medio: #555;
+    --blanco: #f5f5f0;
+    --acento: #7dde7d;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--negro);
+    color: var(--blanco);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── CURSOR ── */
+  .cursor {
+    width: 8px; height: 8px;
+    background: var(--acento);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.1s;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid rgba(125,222,125,0.4);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transition: all 0.15s ease;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 20px 60px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(10,10,10,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+    letter-spacing: -0.5px;
+  }
+  .logo span { color: var(--acento); }
+  nav ul { list-style: none; display: flex; gap: 40px; }
+  nav a {
+    color: rgba(245,245,240,0.6);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    transition: color 0.2s;
+  }
+  nav a:hover { color: var(--acento); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 120px 60px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 70% 50%, rgba(45,122,45,0.12) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 60% at 20% 80%, rgba(45,122,45,0.06) 0%, transparent 60%);
+  }
+
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse at center, black 0%, transparent 70%);
+  }
+
+  .hero-content { position: relative; max-width: 700px; }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(45,122,45,0.15);
+    border: 1px solid rgba(45,122,45,0.3);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    color: var(--acento);
+    margin-bottom: 32px;
+    animation: fadeUp 0.6s ease both;
+  }
+  .hero-badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--acento);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(42px, 7vw, 76px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -2px;
+    margin-bottom: 24px;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+  .hero h1 em {
+    font-style: normal;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--acento);
+  }
+
+  .hero p {
+    font-size: 18px;
+    color: rgba(245,245,240,0.6);
+    line-height: 1.7;
+    margin-bottom: 40px;
+    max-width: 540px;
+    font-weight: 300;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+
+  .hero-ctas {
+    display: flex;
+    gap: 16px;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+
+  .btn-primary {
+    background: var(--verde);
+    color: #fff;
+    padding: 14px 28px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 15px;
+    transition: all 0.2s;
+    border: 1px solid var(--verde);
+  }
+  .btn-primary:hover {
+    background: var(--verde-claro);
+    border-color: var(--verde-claro);
+    transform: translateY(-2px);
+  }
+  .btn-ghost {
+    color: var(--blanco);
+    padding: 14px 28px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 15px;
+    border: 1px solid rgba(255,255,255,0.15);
+    transition: all 0.2s;
+  }
+  .btn-ghost:hover {
+    border-color: rgba(255,255,255,0.4);
+    transform: translateY(-2px);
+  }
+
+  .hero-stats {
+    position: absolute;
+    right: 60px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    animation: fadeUp 0.6s 0.4s ease both;
+  }
+  .stat-item {
+    text-align: right;
+  }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 42px;
+    font-weight: 800;
+    color: var(--acento);
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 12px;
+    color: rgba(245,245,240,0.4);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── SECCIONES ── */
+  section { padding: 100px 60px; }
+
+  .section-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--acento);
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(32px, 4vw, 52px);
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    line-height: 1.1;
+    margin-bottom: 20px;
+  }
+  .section-sub {
+    color: rgba(245,245,240,0.5);
+    font-size: 17px;
+    font-weight: 300;
+    max-width: 500px;
+    line-height: 1.7;
+  }
+
+  /* ── SERVICIOS ── */
+  #servicios { background: var(--gris-oscuro); }
+
+  .servicios-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2px;
+    margin-top: 60px;
+    border: 2px solid var(--gris);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .servicio-card {
+    background: var(--gris-oscuro);
+    padding: 40px 36px;
+    border-right: 2px solid var(--gris);
+    border-bottom: 2px solid var(--gris);
+    transition: background 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .servicio-card:hover { background: rgba(45,122,45,0.08); }
+  .servicio-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--verde);
+    transform: scaleX(0);
+    transition: transform 0.3s;
+    transform-origin: left;
+  }
+  .servicio-card:hover::before { transform: scaleX(1); }
+
+  .servicio-icon {
+    font-size: 32px;
+    margin-bottom: 20px;
+    display: block;
+  }
+  .servicio-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    letter-spacing: -0.3px;
+  }
+  .servicio-card p {
+    color: rgba(245,245,240,0.5);
+    font-size: 14px;
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  /* ── PROYECTO ── */
+  #proyectos { background: var(--negro); }
+
+  .proyecto-showcase {
+    margin-top: 60px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: center;
+  }
+  .proyecto-visual {
+    background: var(--gris-oscuro);
+    border-radius: 16px;
+    border: 1px solid var(--gris);
+    overflow: hidden;
+    position: relative;
+  }
+  .proyecto-header {
+    background: var(--gris);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-r { background: #ef4444; }
+  .dot-y { background: #f59e0b; }
+  .dot-g { background: var(--verde-claro); }
+  .proyecto-url {
+    flex: 1;
+    background: rgba(255,255,255,0.06);
+    border-radius: 4px;
+    padding: 4px 12px;
+    font-size: 12px;
+    color: rgba(245,245,240,0.4);
+    margin-left: 8px;
+  }
+  .proyecto-screen {
+    padding: 30px;
+    min-height: 360px;
+    background: linear-gradient(135deg, #111 0%, #1a1a1a 100%);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .mock-nav {
+    background: rgba(30,30,30,0.9);
+    border-radius: 8px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .mock-logo {
+    width: 28px; height: 28px;
+    background: linear-gradient(135deg, #2d7a2d, #4aaa4a);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+  }
+  .mock-title { font-size: 13px; font-weight: 700; color: #f5f5f0; }
+  .mock-sub { font-size: 9px; color: #4aaa4a; }
+  .mock-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  .mock-stat {
+    background: rgba(30,30,30,0.9);
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+  }
+  .mock-stat-num { font-size: 20px; font-weight: 800; color: #4aaa4a; font-family: 'Syne', sans-serif; }
+  .mock-stat-lbl { font-size: 9px; color: rgba(245,245,240,0.4); }
+  .mock-table {
+    background: rgba(30,30,30,0.9);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .mock-row {
+    display: flex;
+    align-items: center;
+    padding: 10px 14px;
+    gap: 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .mock-avatar {
+    width: 28px; height: 28px;
+    border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: #fff;
+    flex-shrink: 0;
+  }
+  .mock-name { font-size: 12px; font-weight: 600; flex: 1; }
+  .mock-badge {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-weight: 600;
+  }
+  .badge-green { background: #d1fae5; color: #065f46; }
+  .badge-red { background: #fee2e2; color: #991b1b; }
+  .badge-gray { background: #f3f4f6; color: #374151; }
+
+  .proyecto-info h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin-bottom: 16px;
+  }
+  .proyecto-info p {
+    color: rgba(245,245,240,0.55);
+    font-size: 16px;
+    line-height: 1.8;
+    font-weight: 300;
+    margin-bottom: 28px;
+  }
+  .tech-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 32px;
+  }
+  .tech-tag {
+    background: rgba(45,122,45,0.15);
+    border: 1px solid rgba(45,122,45,0.3);
+    color: var(--acento);
+    padding: 4px 12px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+  .proyecto-features {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 32px;
+  }
+  .feature-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: rgba(245,245,240,0.7);
+  }
+  .feature-item::before {
+    content: '✓';
+    color: var(--acento);
+    font-weight: 700;
+    font-size: 13px;
+  }
+
+  /* ── PROCESO ── */
+  #proceso { background: var(--gris-oscuro); }
+
+  .proceso-steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    margin-top: 60px;
+    position: relative;
+  }
+  .proceso-steps::before {
+    content: '';
+    position: absolute;
+    top: 28px;
+    left: 14%;
+    right: 14%;
+    height: 1px;
+    background: linear-gradient(90deg, var(--verde), transparent);
+  }
+  .proceso-step {
+    padding: 0 24px;
+    text-align: center;
+    position: relative;
+  }
+  .step-num {
+    width: 56px; height: 56px;
+    background: var(--negro);
+    border: 2px solid var(--verde);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 20px;
+    color: var(--acento);
+    margin: 0 auto 20px;
+    position: relative;
+    z-index: 1;
+  }
+  .proceso-step h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .proceso-step p {
+    font-size: 13px;
+    color: rgba(245,245,240,0.45);
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  /* ── CONTACTO ── */
+  #contacto { background: var(--negro); }
+
+  .contacto-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: start;
+    margin-top: 60px;
+  }
+  .contacto-info p {
+    color: rgba(245,245,240,0.5);
+    font-size: 16px;
+    line-height: 1.8;
+    font-weight: 300;
+    margin-bottom: 40px;
+  }
+  .contacto-items {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .contacto-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .contacto-icon {
+    width: 44px; height: 44px;
+    background: rgba(45,122,45,0.15);
+    border: 1px solid rgba(45,122,45,0.3);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .contacto-item-text strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+  .contacto-item-text span {
+    font-size: 13px;
+    color: rgba(245,245,240,0.5);
+  }
+
+  .contacto-form {
+    background: var(--gris-oscuro);
+    border: 1px solid var(--gris);
+    border-radius: 16px;
+    padding: 40px;
+  }
+  .form-group { margin-bottom: 20px; }
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(245,245,240,0.5);
+    margin-bottom: 8px;
+  }
+  .form-group input,
+  .form-group textarea,
+  .form-group select {
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    padding: 12px 16px;
+    color: var(--blanco);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  .form-group input:focus,
+  .form-group textarea:focus,
+  .form-group select:focus {
+    border-color: var(--verde);
+  }
+  .form-group textarea { height: 120px; resize: vertical; }
+  .form-group select option { background: #1a1a1a; }
+  .btn-submit {
+    width: 100%;
+    background: var(--verde);
+    color: #fff;
+    border: none;
+    padding: 15px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-submit:hover {
+    background: var(--verde-claro);
+    transform: translateY(-2px);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--gris-oscuro);
+    border-top: 1px solid var(--gris);
+    padding: 40px 60px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  footer p {
+    font-size: 13px;
+    color: rgba(245,245,240,0.3);
+  }
+  .footer-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+  }
+  .footer-logo span { color: var(--acento); }
+
+  /* ── SCROLL REVEAL ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    nav { padding: 16px 24px; }
+    nav ul { display: none; }
+    .hero { padding: 100px 24px 60px; }
+    .hero-stats { display: none; }
+    section { padding: 70px 24px; }
+    .proyecto-showcase { grid-template-columns: 1fr; }
+    .proceso-steps { grid-template-columns: 1fr 1fr; }
+    .contacto-container { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 16px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">JVM<span>.</span>Solutions</div>
+  <ul>
+    <li><a href="#servicios">Servicios</a></li>
+    <li><a href="#proyectos">Proyectos</a></li>
+    <li><a href="#proceso">Proceso</a></li>
+    <li><a href="#contacto">Contacto</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-badge">Disponible para nuevos proyectos</div>
+    <h1>Soluciones digitales para <em>pequeñas empresas</em></h1>
+    <p>Desarrollo apps web a medida que automatizan procesos, ahorran tiempo y hacen crecer tu negocio. Sin complicaciones técnicas, con resultados reales.</p>
+    <div class="hero-ctas">
+      <a href="#contacto" class="btn-primary">Hablemos de tu proyecto</a>
+      <a href="#proyectos" class="btn-ghost">Ver proyectos →</a>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-item">
+      <div class="stat-num">100%</div>
+      <div class="stat-label">Proyectos entregados</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">+5</div>
+      <div class="stat-label">Años de experiencia</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">ES</div>
+      <div class="stat-label">Basado en España</div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICIOS -->
+<section id="servicios">
+  <div class="reveal">
+    <div class="section-label">Lo que ofrezco</div>
+    <h2 class="section-title">Servicios diseñados<br>para empresas reales</h2>
+    <p class="section-sub">Soluciones prácticas y directas, sin jerga técnica ni presupuestos inflados.</p>
+  </div>
+  <div class="servicios-grid reveal">
+    <div class="servicio-card">
+      <span class="servicio-icon">📱</span>
+      <h3>Apps Web a Medida</h3>
+      <p>Aplicaciones web que funcionan en cualquier dispositivo. Control de horarios, gestión interna, portales de empleados — diseñadas para tu empresa.</p>
+    </div>
+    <div class="servicio-card">
+      <span class="servicio-icon">👥</span>
+      <h3>Gestión de Clientes (CRM)</h3>
+      <p>Agenda, historial de clientes, presupuestos y seguimiento de ventas en un solo lugar. Nunca más pierdas un cliente por falta de organización.</p>
+    </div>
+    <div class="servicio-card">
+      <span class="servicio-icon">📦</span>
+      <h3>Control de Inventario</h3>
+      <p>Gestiona tu stock en tiempo real. Alertas de mínimos, historial de movimientos y proveedores — todo desde el móvil o el ordenador.</p>
+    </div>
+    <div class="servicio-card">
+      <span class="servicio-icon">📅</span>
+      <h3>App de Reservas Online</h3>
+      <p>Sistema de citas y reservas para restaurantes, clínicas, talleres o cualquier negocio. Tus clientes reservan solos — tú solo apareces.</p>
+    </div>
+    <div class="servicio-card">
+      <span class="servicio-icon">🧾</span>
+      <h3>Facturación Simple</h3>
+      <p>Genera presupuestos y facturas en PDF con tu logo en segundos. Historial de cobros, clientes y exportación a Excel incluidos.</p>
+    </div>
+    <div class="servicio-card">
+      <span class="servicio-icon">🛒</span>
+      <h3>Tienda Online con WhatsApp</h3>
+      <p>Catálogo de productos online con botón de compra directo a WhatsApp. Ideal para negocios locales que quieren vender sin comisiones.</p>
+    </div>
+    <div class="servicio-card">
+      <span class="servicio-icon">📊</span>
+      <h3>Dashboards e Informes</h3>
+      <p>Visualiza tus ventas, horas, stock o KPIs en tiempo real. Conectado a Excel, Google Sheets o tu base de datos actual.</p>
+    </div>
+    <div class="servicio-card">
+      <span class="servicio-icon">🤖</span>
+      <h3>Automatización de Procesos</h3>
+      <p>Elimina tareas repetitivas. Informes automáticos por email, notificaciones por WhatsApp, formularios que se procesan solos.</p>
+    </div>
+    <div class="servicio-card">
+      <span class="servicio-icon">💬</span>
+      <h3>Bots de WhatsApp</h3>
+      <p>Responde automáticamente a las preguntas más frecuentes de tus clientes. Disponible 24/7 sin que tengas que hacer nada.</p>
+    </div>
+    <div class="servicio-card">
+      <span class="servicio-icon">📋</span>
+      <h3>Formularios Inteligentes</h3>
+      <p>Formularios de contacto, pedidos o encuestas que envían los datos directamente a tu email, WhatsApp o base de datos.</p>
+    </div>
+    <div class="servicio-card">
+      <span class="servicio-icon">☁️</span>
+      <h3>Despliegue en la Nube</h3>
+      <p>Tu aplicación siempre disponible, segura y escalable. Gestión completa de infraestructura sin preocupaciones técnicas.</p>
+    </div>
+    <div class="servicio-card">
+      <span class="servicio-icon">🛠️</span>
+      <h3>Mantenimiento y Soporte</h3>
+      <p>No desaparezco tras la entrega. Soporte continuo, actualizaciones y mejoras para que tu app evolucione con tu negocio.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PROYECTOS -->
+<section id="proyectos">
+  <div class="reveal">
+    <div class="section-label">Trabajo reciente</div>
+    <h2 class="section-title">Proyectos que<br>generan impacto</h2>
+  </div>
+  <div class="proyecto-showcase reveal">
+    <div class="proyecto-visual">
+      <div class="proyecto-header">
+        <div class="dot dot-r"></div>
+        <div class="dot dot-y"></div>
+        <div class="dot dot-g"></div>
+        <div class="proyecto-url">control-horario-flax.vercel.app</div>
+      </div>
+      <div class="proyecto-screen">
+        <div class="mock-nav">
+          <div class="mock-logo">⏱</div>
+          <div>
+            <div class="mock-title">ControlHorario</div>
+            <div class="mock-sub">Polyventions España</div>
+          </div>
+        </div>
+        <div class="mock-stats">
+          <div class="mock-stat"><div class="mock-stat-num">4</div><div class="mock-stat-lbl">Empleados</div></div>
+          <div class="mock-stat"><div class="mock-stat-num">3</div><div class="mock-stat-lbl">Presentes</div></div>
+          <div class="mock-stat"><div class="mock-stat-num">24h</div><div class="mock-stat-lbl">Hoy</div></div>
+          <div class="mock-stat"><div class="mock-stat-num">0</div><div class="mock-stat-lbl">Permisos</div></div>
+        </div>
+        <div class="mock-table">
+          <div class="mock-row">
+            <div class="mock-avatar" style="background:#2d7a2d">D</div>
+            <div class="mock-name">David Delgado</div>
+            <div class="mock-badge badge-green">✅ Presente</div>
+          </div>
+          <div class="mock-row">
+            <div class="mock-avatar" style="background:#1a5c1a">R</div>
+            <div class="mock-name">Rafael Delgado</div>
+            <div class="mock-badge badge-green">✅ Presente</div>
+          </div>
+          <div class="mock-row">
+            <div class="mock-avatar" style="background:#4aaa4a">M</div>
+            <div class="mock-name">MCarmen Triviño</div>
+            <div class="mock-badge badge-red">🏥 Baja</div>
+          </div>
+          <div class="mock-row">
+            <div class="mock-avatar" style="background:#3d8b3d">R</div>
+            <div class="mock-name">Rosa Sánchez</div>
+            <div class="mock-badge badge-gray">Turno tarde</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="proyecto-info">
+      <div class="section-label">Caso de éxito</div>
+      <h3>ControlHorario<br>Polyventions España</h3>
+      <p>App de control de jornada laboral para una empresa industrial de fabricación de válvulas de calefacción en Sant Boi de Llobregat. Sustituyó completamente el registro manual de horas.</p>
+      <div class="tech-stack">
+        <span class="tech-tag">React</span>
+        <span class="tech-tag">Firebase</span>
+        <span class="tech-tag">Vercel</span>
+        <span class="tech-tag">GPS API</span>
+        <span class="tech-tag">Excel Export</span>
+        <span class="tech-tag">PDF Reports</span>
+      </div>
+      <div class="proyecto-features">
+        <div class="feature-item">Fichaje con GPS verificado</div>
+        <div class="feature-item">Login por empleado</div>
+        <div class="feature-item">Datos en tiempo real</div>
+        <div class="feature-item">Informes mensuales</div>
+        <div class="feature-item">Gestión de ausencias</div>
+        <div class="feature-item">Horas extra automáticas</div>
+        <div class="feature-item">App móvil sin instalar</div>
+        <div class="feature-item">Cumple normativa española</div>
+      </div>
+      <a href="https://control-horario-flax.vercel.app" target="_blank" class="btn-primary">Ver proyecto en vivo →</a>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESO -->
+<section id="proceso">
+  <div class="reveal">
+    <div class="section-label">Cómo trabajo</div>
+    <h2 class="section-title">Simple, directo<br>y sin sorpresas</h2>
+    <p class="section-sub">Un proceso claro de 4 pasos para pasar de idea a producto funcionando.</p>
+  </div>
+  <div class="proceso-steps reveal">
+    <div class="proceso-step">
+      <div class="step-num">01</div>
+      <h4>Escucho tu problema</h4>
+      <p>Entiendo qué necesitas, qué procesos quieres mejorar y cuáles son tus objetivos reales.</p>
+    </div>
+    <div class="proceso-step">
+      <div class="step-num">02</div>
+      <h4>Propongo la solución</h4>
+      <p>Presupuesto claro, sin sorpresas. Defines qué incluir y en qué plazo lo necesitas.</p>
+    </div>
+    <div class="proceso-step">
+      <div class="step-num">03</div>
+      <h4>Desarrollo y pruebas</h4>
+      <p>Construyo la solución con revisiones periódicas para que siempre estés al tanto.</p>
+    </div>
+    <div class="proceso-step">
+      <div class="step-num">04</div>
+      <h4>Entrega y soporte</h4>
+      <p>Despliego, formo a tu equipo y me quedo disponible para cualquier ajuste o mejora.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACTO -->
+<section id="contacto">
+  <div class="reveal">
+    <div class="section-label">¿Hablamos?</div>
+    <h2 class="section-title">Cuéntame tu idea</h2>
+  </div>
+  <div class="contacto-container">
+    <div class="contacto-info reveal">
+      <p>¿Tienes un proceso que quieres digitalizar? ¿Una idea que no sabes cómo hacer realidad? Escríbeme y te doy respuesta en menos de 24 horas.</p>
+      <div class="contacto-items">
+        <div class="contacto-item">
+          <div class="contacto-icon">📧</div>
+          <div class="contacto-item-text">
+            <strong>Email</strong>
+            <span>jvmsolutions.dev@gmail.com</span>
+          </div>
+        </div>
+        <div class="contacto-item">
+          <div class="contacto-icon">📍</div>
+          <div class="contacto-item-text">
+            <strong>Ubicación</strong>
+            <span>Barcelona, España</span>
+          </div>
+        </div>
+        <div class="contacto-item">
+          <div class="contacto-icon">⏱</div>
+          <div class="contacto-item-text">
+            <strong>Disponibilidad</strong>
+            <span>Proyectos desde 500€</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="contacto-form reveal">
+      <div class="form-group">
+        <label>Nombre y empresa</label>
+        <input type="text" placeholder="Ej: María García — Taller García">
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" placeholder="tu@empresa.com">
+      </div>
+      <div class="form-group">
+        <label>¿Qué necesitas?</label>
+        <select>
+          <option value="">Selecciona el tipo de proyecto</option>
+          <option>App de gestión interna</option>
+          <option>Control de horarios / RRHH</option>
+          <option>Tienda online / E-commerce</option>
+          <option>Dashboard / Informes</option>
+          <option>Automatización de procesos</option>
+          <option>Otro</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Cuéntame más</label>
+        <textarea placeholder="Describe brevemente qué problema quieres resolver o qué app necesitas..."></textarea>
+      </div>
+      <button class="btn-submit">Enviar mensaje →</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">JVM<span>.</span>Solutions</div>
+  <p>© 2026 JVM Solutions · Desarrollo de software para empresas · Barcelona, España</p>
+  <p style="color: rgba(245,245,240,0.2); font-size: 12px;">Hecho con ☕ y mucho código</p>
+</footer>
+
+<script>
+  // Cursor personalizado
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx - 4 + 'px';
+    cursor.style.top = my - 4 + 'px';
+  });
+  function animateRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx - 18 + 'px';
+    ring.style.top = ry - 18 + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => { ring.style.transform = 'scale(1.8)'; ring.style.borderColor = 'rgba(125,222,125,0.8)'; });
+    el.addEventListener('mouseleave', () => { ring.style.transform = 'scale(1)'; ring.style.borderColor = 'rgba(125,222,125,0.4)'; });
+  });
+
+  // Scroll reveal
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // Form submit
+  document.querySelector('.btn-submit').addEventListener('click', () => {
+    alert('¡Mensaje enviado! Me pondré en contacto contigo en menos de 24 horas.');
+  });
+</script>
+</body>
+</html>
